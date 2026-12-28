@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+*.ckpt
+*.hdf5
+*.npz
+runs/
+store/
+.env
+work/

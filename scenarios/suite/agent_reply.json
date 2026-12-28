@@ -1,0 +1,229 @@
+{
+ "model": [
+  "claude-opus-5-6"
+ ],
+ "system": "You design test scenarios for a robot skill, following the V-model: scenarios are derived from an operational design domain (ODD), executed, and judged by independent code.\nThe trained policy with its arm, gripper and controller is the EGO. It is fixed. You never change it and never describe a fault inside it.\nYour scenarios change only the BACKGROUND the ego works in. The ODD is a fixed skeleton of six layers for that background. You supply the content: concrete situations that could plausibly occur in a workshop and are informative about where the ego breaks.\nRules:\n- Use only item names from the ODD, inside their ranges. Items you omit keep their normal value.\n- Each scenario is one coherent real situation with one cause or chain of causes, not a random mixture. Every scenario changes at least two layers, because each item is already tested alone. The situation text must explain every changed item.\n- Together the scenarios must use all six layers, each layer at least twice, and as many different items as possible.\n- Vary severity. Do not put everything at the extreme: a test everyone fails teaches nothing.\n- Give each item exactly one of fixed, range, options. Prefer ranges.\n- hypothesis states what you expect to happen and why, so that the run can contradict it.\n- title, situation and hypothesis are in Korean, short and plain.",
+ "prompt": "Propose 10 scenarios.\n\n# ODD\nego: Panda arm with gripper, controller and a fixed camera-based policy that puts\n  a square nut on a square peg within 25 s\nsensing: one external camera, one wrist camera, hand pose and finger opening\nnative_variation: The nut's Y position (115 mm wide) and its rotation are already\n  random in every trial. They are not scenario items.\nlayers:\n  L1:\n    name: 작업대\n    items:\n      table_brightness:\n        label: 작업대 표면 밝기\n        unit: x\n        min: 0.5\n        max: 1.0\n        default: 1.0\n        ends:\n        - 0.5\n        meaning: brightness of the white table top\n      table_height_mm:\n        label: 작업대 높이\n        unit: mm\n        min: -10\n        max: 10\n        default: 0\n        ends:\n        - -10\n        - 10\n        meaning: table with pegs and nut is higher or lower than in normal operation\n  L2:\n    name: 고정 설비\n    items:\n      peg_shift_mm:\n        label: 기둥 위치 어긋남\n        unit: mm\n        min: 0\n        max: 10\n        default: 0\n        ends:\n        - 10\n        meaning: the square peg is mounted off its normal place\n      camera_turn_deg:\n        label: 외부 카메라 돌아감\n        unit: deg\n        min: 0\n        max: 3\n        default: 0\n        ends:\n        - 3\n        meaning: the external camera is turned about its viewing axis\n  L3:\n    name: 작업 전 변화\n    items:\n      nut_shift_mm:\n        label: 너트 시작 위치 어긋남\n        unit: mm\n        min: 0\n        max: 20\n        default: 0\n        ends:\n        - 20\n        meaning: the nut was put down off its normal place in X\n      other_nut_mm:\n        label: 치우지 않은 다른 너트까지 거리\n        unit: mm\n        min: 130\n        max: 250\n        default: absent\n        ends:\n        - 130\n        meaning: a round nut was left on the table at this distance from the square\n          nut\n  L4:\n    name: 작업 중 움직임\n    items:\n      nut_slip_mm:\n        label: 집기 전에 너트가 밀림\n        unit: mm\n        min: 0\n        max: 20\n        default: 0\n        ends:\n        - 20\n        meaning: the nut moves sideways within 0.5 s while the hand comes down\n      hand_push_N:\n        label: 손이 옆으로 밀림\n        unit: N\n        min: 0\n        max: 20\n        default: 0\n        ends:\n        - 20\n        meaning: something pushes the hand sideways for 0.5 s\n  L5:\n    name: 환경\n    items:\n      light:\n        label: 조명 밝기\n        unit: x\n        min: 0.4\n        max: 1.6\n        default: 1.0\n        ends:\n        - 0.4\n        - 1.6\n        meaning: brightness of the lamps\n      nut_friction:\n        label: 기름 묻은 너트의 마찰계수\n        unit: '-'\n        min: 0.3\n        max: 1.0\n        default: native\n        ends:\n        - 0.3\n        meaning: sliding friction of the nut against fingers, table and peg; normally\n          2.0 at the fingers and 1.0 elsewhere\n  L6:\n    name: 디지털 정보\n    items:\n      wrist_gain:\n        label: 손목 영상 밝기\n        unit: x\n        min: 0.6\n        max: 1.0\n        default: 1.0\n        ends:\n        - 0.6\n        meaning: digital gain on the wrist image the policy receives\n      external_noise:\n        label: 외부 영상 노이즈\n        unit: std\n        min: 0\n        max: 0.1\n        default: 0\n        ends:\n        - 0.1\n        meaning: random noise on the external image the policy receives, image range\n          0 to 1\n",
+ "reply": {
+  "scenarios": [
+   {
+    "name": "dusk_lamp_out_noisy_camera",
+    "title": "저녁에 조명 일부가 꺼짐",
+    "situation": "저녁 작업 중 천장 등 일부가 꺼져 작업장이 어두워졌다. 외부 카메라가 어두움을 보상하려고 감도를 올려 영상에 노이즈가 생겼다.",
+    "hypothesis": "어두움과 노이즈로 외부 영상에서 너트 윤곽이 흐려져 집기 위치가 빗나갈 것이다. 손목 영상에는 노이즈가 없으므로 일부는 성공할 것이다.",
+    "items": {
+     "light": {
+      "range": [
+       0.5,
+       0.7
+      ]
+     },
+     "external_noise": {
+      "range": [
+       0.03,
+       0.06
+      ]
+     }
+    }
+   },
+   {
+    "name": "oil_spill_on_table",
+    "title": "작업대에 절삭유가 흐름",
+    "situation": "절삭유가 작업대에 흘러 흰 표면이 조금 어두워졌고 너트에도 기름이 묻었다. 미끄러워진 너트는 손이 내려오는 동안 옆으로 밀린다.",
+    "hypothesis": "너트가 밀린 뒤 정책이 손 위치를 다 고치지 못해 가장자리를 잡고, 마찰이 낮아 들어 올릴 때 놓칠 것이다. 표면 밝기의 영향은 작을 것이다.",
+    "items": {
+     "table_brightness": {
+      "range": [
+       0.7,
+       0.85
+      ]
+     },
+     "nut_slip_mm": {
+      "range": [
+       5,
+       12
+      ]
+     },
+     "nut_friction": {
+      "range": [
+       0.3,
+       0.5
+      ]
+     }
+    }
+   },
+   {
+    "name": "sunken_wobbly_table",
+    "title": "다리가 풀려 내려앉은 작업대",
+    "situation": "작업대 다리의 높이 조절 나사가 풀려 상판이 몇 mm 내려앉았다. 상판이 흔들려 손이 내려오는 동안 너트가 옆으로 조금 밀린다.",
+    "hypothesis": "손이 평소 높이에서 닫혀 너트를 얕게 잡을 것이다. 옆으로 밀린 양까지 더해져 많이 내려앉은 경우에 집기 실패가 늘 것이다.",
+    "items": {
+     "table_height_mm": {
+      "range": [
+       -8,
+       -4
+      ]
+     },
+     "nut_slip_mm": {
+      "range": [
+       3,
+       8
+      ]
+     }
+    }
+   },
+   {
+    "name": "cart_bumps_station",
+    "title": "운반 수레가 설비에 부딪힘",
+    "situation": "작업 시작 전에 운반 수레가 설비에 부딪혔다. 외부 카메라가 조금 돌아갔고 놓여 있던 너트도 제자리에서 벗어났다.",
+    "hypothesis": "돌아간 영상 때문에 벗어난 너트의 위치를 잘못 읽을 것이다. 작은 어긋남은 손목 카메라로 고치지만 큰 어긋남에서는 집기에 실패할 것이다.",
+    "items": {
+     "camera_turn_deg": {
+      "range": [
+       1,
+       2
+      ]
+     },
+     "nut_shift_mm": {
+      "range": [
+       5,
+       12
+      ]
+     }
+    }
+   },
+   {
+    "name": "leftover_from_oily_job",
+    "title": "앞 작업의 둥근 너트가 남음",
+    "situation": "앞 작업자가 기름칠한 부품을 다루다가 둥근 너트를 치우지 않고 갔다. 그 기름 묻은 장갑으로 사각 너트를 놓아 너트에도 기름이 얇게 묻었다.",
+    "hypothesis": "둥근 너트가 가까이 보여 손이 잘못된 쪽으로 끌리는 시도가 나올 것이다. 기름은 얇아서 바르게 잡으면 대부분 끼울 것이다.",
+    "items": {
+     "other_nut_mm": {
+      "range": [
+       130,
+       170
+      ]
+     },
+     "nut_friction": {
+      "range": [
+       0.6,
+       0.9
+      ]
+     }
+    }
+   },
+   {
+    "name": "wrist_cable_snag",
+    "title": "손목 카메라 케이블이 걸림",
+    "situation": "손목 카메라 케이블이 주변 고정구에 걸려 손을 잠깐 옆으로 당긴다. 케이블 접촉이 나빠져 손목 영상도 어둡게 들어온다.",
+    "hypothesis": "당기는 힘은 제어기가 대체로 버틸 것이다. 하지만 어두운 손목 영상 때문에 밀린 뒤의 미세한 위치 수정이 늦어져 일부는 실패할 것이다.",
+    "items": {
+     "hand_push_N": {
+      "range": [
+       5,
+       12
+      ]
+     },
+     "wrist_gain": {
+      "range": [
+       0.7,
+       0.85
+      ]
+     }
+    }
+   },
+   {
+    "name": "extra_work_lamp_exposure",
+    "title": "보조등을 켜서 너무 밝음",
+    "situation": "옆 작업자가 강한 보조등을 켜서 작업대가 밝아졌다. 손목 카메라의 자동 밝기 조절이 이에 반응해 손목 영상의 밝기를 낮췄다.",
+    "hypothesis": "손목 영상은 밝은 조명과 낮은 밝기 값이 서로 상쇄되어 평소와 비슷할 것이다. 외부 영상만 밝아지므로 성공률은 조금만 떨어질 것이다.",
+    "items": {
+     "light": {
+      "range": [
+       1.3,
+       1.55
+      ]
+     },
+     "wrist_gain": {
+      "range": [
+       0.65,
+       0.8
+      ]
+     }
+    }
+   },
+   {
+    "name": "new_dark_table_top",
+    "title": "어둡고 두꺼운 상판으로 교체",
+    "situation": "낡은 흰 상판을 더 어둡고 조금 두꺼운 상판으로 바꿨다. 기둥을 새 상판에 다시 달면서 위치가 약간 어긋났다.",
+    "hypothesis": "어두운 배경에서 너트가 덜 또렷해지고 높이도 달라져 집기가 불안정할 것이다. 잡은 뒤에는 작은 기둥 어긋남 때문에 끼우기에서도 일부 실패할 것이다.",
+    "items": {
+     "table_brightness": {
+      "range": [
+       0.5,
+       0.7
+      ]
+     },
+     "table_height_mm": {
+      "range": [
+       2,
+       5
+      ]
+     },
+     "peg_shift_mm": {
+      "range": [
+       1,
+       4
+      ]
+     }
+    }
+   },
+   {
+    "name": "coworker_reaches_in",
+    "title": "옆 작업자가 팔로 손을 침",
+    "situation": "옆 작업자가 자기 둥근 너트를 작업대에 놓아두었다. 로봇이 움직이는 동안 그것을 가지러 팔을 뻗다가 로봇 손을 옆으로 세게 밀었지만 너트는 집지 못했다.",
+    "hypothesis": "둥근 너트는 떨어져 있어 영향이 작을 것이다. 강한 밀림이 집기나 끼우기 직전에 오면 손이 벗어나 제한 시간 안에 회복하지 못할 것이다.",
+    "items": {
+     "other_nut_mm": {
+      "range": [
+       170,
+       220
+      ]
+     },
+     "hand_push_N": {
+      "range": [
+       12,
+       18
+      ]
+     }
+    }
+   },
+   {
+    "name": "fixture_hit_during_maintenance",
+    "title": "정비 중 기둥과 카메라를 건드림",
+    "situation": "정비 중에 무거운 공구가 기둥 받침과 외부 카메라 받침을 쳤다. 기둥이 옆으로 어긋나고 카메라가 약간 돌아갔으며, 카메라 선이 손상되어 영상에 약한 노이즈가 생겼다.",
+    "hypothesis": "너트 집기는 대체로 성공할 것이다. 그러나 정책이 익숙한 기둥 위치로 가려 하고 외부 영상도 부정확해 끼우기에서 많이 실패할 것이다.",
+    "items": {
+     "peg_shift_mm": {
+      "range": [
+       4,
+       8
+      ]
+     },
+     "camera_turn_deg": {
+      "range": [
+       0.5,
+       1.5
+      ]
+     },
+     "external_noise": {
+      "range": [
+       0.01,
+       0.04
+      ]
+     }
+    }
+   }
+  ]
+ }
+}

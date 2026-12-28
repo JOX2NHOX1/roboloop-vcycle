@@ -1,0 +1,57 @@
+{
+ "checkpoint_url": "https://diffusion-policy.cs.columbia.edu/data/experiments/image/square_ph/diffusion_policy_cnn/train_0/checkpoints/latest.ckpt",
+ "checkpoint_expected_bytes": 4627773609,
+ "checkpoint_data_pkl_sha256": "3fa414f3b2c19df9e3463b6ea8341622f4152792f7db41044a460330095dec78",
+ "vram_mib_cap": 22528,
+ "wallclock_cap_h": 12,
+ "gpu_occupied_cap_h": 6,
+ "experiment_stop": "2099-12-31T00:00:00+00:00",
+ "control_hz": 20,
+ "horizon_control_steps": 500,
+ "model_horizon": 16,
+ "n_obs_steps": 2,
+ "n_action_steps": 8,
+ "num_inference_steps": 100,
+ "primary_factors": {
+  "x_offset_m": [
+   0,
+   0.01,
+   0.02
+  ],
+  "x_sampler_ranges_m": [
+   [
+    -0.115,
+    -0.11
+   ],
+   [
+    -0.105,
+    -0.1
+   ],
+   [
+    -0.095,
+    -0.09
+   ]
+  ],
+  "wrist_gain": [
+   1,
+   0.6
+  ],
+  "external_gain": 1
+ },
+ "visual_only_fallback": {
+  "x_offset_m": 0,
+  "x_sampler_range_m": [
+   -0.115,
+   -0.11
+  ],
+  "external_gain": [
+   1,
+   0.8,
+   0.6
+  ],
+  "wrist_gain": [
+   1,
+   0.6
+  ]
+ }
+}

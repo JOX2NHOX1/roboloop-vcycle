@@ -1,0 +1,13 @@
+{
+ "commits": {"stochastic_verification": "266188db72896e9600faa9c68644e666eebfb3f6", "robosuite": "277ab9588ad7a4f4b55cf75508b44aa67ec171f0", "robomimic": "62ed2de905caeb9133136e4d14d810a8b6baa96c", "pytorch3d": "276c9a8acbfa715f5802f26ec9f4141bde26ecb4"},
+ "files": {
+  "tri:gym_util/multistep_wrapper.py": "2923e73c13ff9f782451ab61bed43a802670bbf29419471f82878c690f26a342",
+  "tri:env/robomimic/robomimic_image_wrapper.py": "cd6a6b2907ff9b0b755730285b32969cbd9b9c16705a7b7c757b617c36741def",
+  "tri:policy/diffusion_unet_hybrid_image_policy.py": "d8ead767ed3b1501c358aa3dd97ab479ebdf77a62ec9ab7081d6a2211c2d2e76",
+  "tri:model/common/rotation_transformer.py": "a172d152c00402a2a38d8b6f5520e289c6b47465151bdec37482ab7c96a7481d",
+  "robosuite:environments/manipulation/nut_assembly.py": "ae8f7e36cefb384ec9bedbf1e7a608a6198a6e2a534623b0cf3dcdc4fd7941dd",
+  "robosuite:environments/base.py": "097517f7a400cffffd50e9109edff97191d5301e213eb9f4cbced880c420ae9e",
+  "robosuite:utils/placement_samplers.py": "40a8901fc6dd07e81e19028147e6bac313fcc86ee21885112a545b987bfc3c6e",
+  "robomimic:envs/env_robosuite.py": "aa657a77048a4ee94069fd342e5fa9573e2872610c349a7a65d276346903ec95"
+ }
+}

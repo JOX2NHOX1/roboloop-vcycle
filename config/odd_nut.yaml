@@ -1,0 +1,40 @@
+# Background of the ego in six layers. Approved by the owner on 2026-12-24, before any run; not changed after results.
+# The ego (Panda arm, gripper, controller, camera policy) is fixed and never described here.
+#   default: the normal value; absent = the object is not there; native = the simulator's own contact values
+#   ends:    the values used in the single-item test, the hardest end(s) of the range
+# Directions (peg, other nut, slip, push), the start of the push and the image noise are drawn at random per trial.
+schema_version: 1
+ego: Panda arm with gripper, controller and a fixed camera-based policy that puts a square nut on a square peg within 25 s
+sensing: one external camera, one wrist camera, hand pose and finger opening
+native_variation: The nut's Y position (115 mm wide) and its rotation are already random in every trial. They are not scenario items.
+layers:
+  L1:
+    name: 작업대
+    items:
+      table_brightness: {label: 작업대 표면 밝기, unit: x, min: 0.5, max: 1.0, default: 1.0, ends: [0.5], meaning: brightness of the white table top}
+      table_height_mm: {label: 작업대 높이, unit: mm, min: -10, max: 10, default: 0, ends: [-10, 10], meaning: table with pegs and nut is higher or lower than in normal operation}
+  L2:
+    name: 고정 설비
+    items:
+      peg_shift_mm: {label: 기둥 위치 어긋남, unit: mm, min: 0, max: 10, default: 0, ends: [10], meaning: the square peg is mounted off its normal place}
+      camera_turn_deg: {label: 외부 카메라 돌아감, unit: deg, min: 0, max: 3, default: 0, ends: [3], meaning: the external camera is turned about its viewing axis}
+  L3:
+    name: 작업 전 변화
+    items:
+      nut_shift_mm: {label: 너트 시작 위치 어긋남, unit: mm, min: 0, max: 20, default: 0, ends: [20], meaning: the nut was put down off its normal place in X}
+      other_nut_mm: {label: 치우지 않은 다른 너트까지 거리, unit: mm, min: 130, max: 250, default: absent, ends: [130], meaning: a round nut was left on the table at this distance from the square nut}
+  L4:
+    name: 작업 중 움직임
+    items:
+      nut_slip_mm: {label: 집기 전에 너트가 밀림, unit: mm, min: 0, max: 20, default: 0, ends: [20], meaning: the nut moves sideways within 0.5 s while the hand comes down}
+      hand_push_N: {label: 손이 옆으로 밀림, unit: N, min: 0, max: 20, default: 0, ends: [20], meaning: something pushes the hand sideways for 0.5 s}
+  L5:
+    name: 환경
+    items:
+      light: {label: 조명 밝기, unit: x, min: 0.4, max: 1.6, default: 1.0, ends: [0.4, 1.6], meaning: brightness of the lamps}
+      nut_friction: {label: 기름 묻은 너트의 마찰계수, unit: "-", min: 0.3, max: 1.0, default: native, ends: [0.3], meaning: "sliding friction of the nut against fingers, table and peg; normally 2.0 at the fingers and 1.0 elsewhere"}
+  L6:
+    name: 디지털 정보
+    items:
+      wrist_gain: {label: 손목 영상 밝기, unit: x, min: 0.6, max: 1.0, default: 1.0, ends: [0.6], meaning: digital gain on the wrist image the policy receives}
+      external_noise: {label: 외부 영상 노이즈, unit: std, min: 0, max: 0.10, default: 0, ends: [0.10], meaning: "random noise on the external image the policy receives, image range 0 to 1"}
