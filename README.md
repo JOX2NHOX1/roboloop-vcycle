@@ -31,7 +31,7 @@
 
 ![上が原版、下がWSP後（編集A）。初期状態と乱数は共通](docs/images/compare.png)
 
-*上：原版、下：WSP後。同じ初期状態と乱数。成功に変わった条件が最も多い例。* [全条件の図](docs/images/results.png)
+*上：原版、下：WSP後。開発試験の試行5（0始まり）で、初期状態と乱数は共通。10試行のうち、成功に変わった条件が最も多い例。* [全条件の図](docs/images/results.png)
 
 ## WSP
 
@@ -43,7 +43,7 @@
 
 ## 再現
 
-Linux、NVIDIA GPU（24 GB）、空きメモリ 32 GiB、ディスク約45 GB、[uv](https://docs.astral.sh/uv/)。
+Ubuntu 22.04（x86-64）、gcc、cmake、NVIDIA GPU（24 GB）、空きメモリ 32 GiB、ディスク約45 GB、[uv](https://docs.astral.sh/uv/)。
 
 **準備**
 
@@ -76,7 +76,7 @@ python -m wsp.edit apply work/edit_A.npz $W/ckpt/cand_a.ckpt
 
 ```bash
 python -m wsp.campaign dev cand_a candidate $W/ckpt/cand_a.ckpt
-for c in random reversed; do                                     # 対照：無作為、符号反転
+for c in random reversed; do                                     # 対照：無作為、符号反転（元の実験では時間の都合で符号反転を省略）
   python -m wsp.edit control work/edit_A.npz $c work/$c.npz && python -m wsp.edit apply work/$c.npz $W/ckpt/$c.ckpt
   python -m wsp.campaign dev ctrl_$c $c $W/ckpt/$c.ckpt
 done
